@@ -495,6 +495,7 @@ private:
   bool mPublishImgGray = false;
   bool mPublishImgRgb = true;
   bool mPublishImgStereo = false;
+  bool mPublishImageTransport = true;
   bool mPublishImgRoiMask = false;
   bool mPublishOdomPose = true;
   bool mPublishPoseCov = false;

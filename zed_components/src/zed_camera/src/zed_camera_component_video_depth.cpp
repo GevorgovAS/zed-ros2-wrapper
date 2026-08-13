@@ -216,6 +216,9 @@ void ZedCamera::initVideoDepthPublishers()
       image_transport::Publisher & itPub,
       ImageTopicType type = ImageTopicType::IMAGE) {
         ipcPub = create_ipc_pub(topic);
+        if (!mPublishImageTransport) {
+          return;
+        }
         set_transport_plugins(topic, type);
 #ifdef FOUND_HUMBLE
         itPub = image_transport::create_publisher(this, topic, qos);
@@ -349,55 +352,77 @@ void ZedCamera::initVideoDepthPublishers()
 
   if (mPublishImgRgb) {
     mPubRgbCamInfo = make_cam_info_pub(mRgbTopic);
-    mPubRgbCamInfoTrans = make_cam_info_trans_pub(mRgbTopic);
+    if (mPublishImageTransport) {
+      mPubRgbCamInfoTrans = make_cam_info_trans_pub(mRgbTopic);
+    }
     if (mPublishImgGray) {
       mPubRgbGrayCamInfo = make_cam_info_pub(mRgbGrayTopic);
-      mPubRgbGrayCamInfoTrans = make_cam_info_trans_pub(mRgbGrayTopic);
+      if (mPublishImageTransport) {
+        mPubRgbGrayCamInfoTrans = make_cam_info_trans_pub(mRgbGrayTopic);
+      }
     }
     if (mPublishImgRaw) {
       mPubRawRgbCamInfo = make_cam_info_pub(mRgbRawTopic);
-      mPubRawRgbCamInfoTrans = make_cam_info_trans_pub(mRgbRawTopic);
+      if (mPublishImageTransport) {
+        mPubRawRgbCamInfoTrans = make_cam_info_trans_pub(mRgbRawTopic);
+      }
     }
     if (mPublishImgGray && mPublishImgRaw) {
       mPubRawRgbGrayCamInfo = make_cam_info_pub(mRgbRawGrayTopic);
-      mPubRawRgbGrayCamInfoTrans = make_cam_info_trans_pub(mRgbRawGrayTopic);
+      if (mPublishImageTransport) {
+        mPubRawRgbGrayCamInfoTrans = make_cam_info_trans_pub(mRgbRawGrayTopic);
+      }
     }
   }
   if (mPublishImgLeftRight) {
     mPubLeftCamInfo = make_cam_info_pub(mLeftTopic);
-    mPubLeftCamInfoTrans = make_cam_info_trans_pub(mLeftTopic);
     mPubRightCamInfo = make_cam_info_pub(mRightTopic);
-    mPubRightCamInfoTrans = make_cam_info_trans_pub(mRightTopic);
+    if (mPublishImageTransport) {
+      mPubLeftCamInfoTrans = make_cam_info_trans_pub(mLeftTopic);
+      mPubRightCamInfoTrans = make_cam_info_trans_pub(mRightTopic);
+    }
     if (mPublishImgGray) {
       mPubLeftGrayCamInfo = make_cam_info_pub(mLeftGrayTopic);
-      mPubLeftGrayCamInfoTrans = make_cam_info_trans_pub(mLeftGrayTopic);
       mPubRightGrayCamInfo = make_cam_info_pub(mRightGrayTopic);
-      mPubRightGrayCamInfoTrans = make_cam_info_trans_pub(mRightGrayTopic);
+      if (mPublishImageTransport) {
+        mPubLeftGrayCamInfoTrans = make_cam_info_trans_pub(mLeftGrayTopic);
+        mPubRightGrayCamInfoTrans = make_cam_info_trans_pub(mRightGrayTopic);
+      }
     }
     if (mPublishImgRaw) {
       mPubRawLeftCamInfo = make_cam_info_pub(mLeftRawTopic);
-      mPubRawLeftCamInfoTrans = make_cam_info_trans_pub(mLeftRawTopic);
       mPubRawRightCamInfo = make_cam_info_pub(mRightRawTopic);
-      mPubRawRightCamInfoTrans = make_cam_info_trans_pub(mRightRawTopic);
+      if (mPublishImageTransport) {
+        mPubRawLeftCamInfoTrans = make_cam_info_trans_pub(mLeftRawTopic);
+        mPubRawRightCamInfoTrans = make_cam_info_trans_pub(mRightRawTopic);
+      }
     }
     if (mPublishImgGray && mPublishImgRaw) {
       mPubRawLeftGrayCamInfo = make_cam_info_pub(mLeftRawGrayTopic);
-      mPubRawLeftGrayCamInfoTrans = make_cam_info_trans_pub(mLeftRawGrayTopic);
       mPubRawRightGrayCamInfo = make_cam_info_pub(mRightRawGrayTopic);
-      mPubRawRightGrayCamInfoTrans = make_cam_info_trans_pub(mRightRawGrayTopic);
+      if (mPublishImageTransport) {
+        mPubRawLeftGrayCamInfoTrans = make_cam_info_trans_pub(mLeftRawGrayTopic);
+        mPubRawRightGrayCamInfoTrans = make_cam_info_trans_pub(mRightRawGrayTopic);
+      }
     }
   }
   if (mPublishImgRoiMask && (mAutoRoiEnabled || mManualRoiEnabled)) {
     mPubRoiMaskCamInfo = make_cam_info_pub(mRoiMaskTopic);
-    mPubRoiMaskCamInfoTrans = make_cam_info_trans_pub(mRoiMaskTopic);
+    if (mPublishImageTransport) {
+      mPubRoiMaskCamInfoTrans = make_cam_info_trans_pub(mRoiMaskTopic);
+    }
   }
   if (mPublishDepthMap) {
     mPubDepthCamInfo = make_cam_info_pub(mDepthTopic);
-    mPubDepthCamInfoTrans = make_cam_info_trans_pub(mDepthTopic);
+    if (mPublishImageTransport) {
+      mPubDepthCamInfoTrans = make_cam_info_trans_pub(mDepthTopic);
+    }
   }
   if (mPublishConfidence) {
     mPubConfMapCamInfo = make_cam_info_pub(mConfMapTopic);
-    mPubConfMapCamInfoTrans = make_cam_info_trans_pub(mConfMapTopic);
+    if (mPublishImageTransport) {
+      mPubConfMapCamInfoTrans = make_cam_info_trans_pub(mConfMapTopic);
+    }
   }
   // <---- Camera Info publishers
 
@@ -940,43 +965,46 @@ bool ZedCamera::updateVideoDepthSubscribers(bool force)
   auto ipc_sub_count = [](const auto & pub) -> size_t {
       return pub ? pub->get_subscription_count() : 0;
     };
+  auto transport_sub_count = [this](const auto & pub) -> size_t {
+      return mPublishImageTransport ? pub.getNumSubscribers() : 0;
+    };
 
   try {
     if (_nitrosDisabled) {
       if (mPublishImgRgb) {
-        mRgbSubCount = mPubRgb.getNumSubscribers() + ipc_sub_count(mPubIpcRgb);
+        mRgbSubCount = transport_sub_count(mPubRgb) + ipc_sub_count(mPubIpcRgb);
         if (mPublishImgRaw) {
-          mRgbRawSubCount = mPubRawRgb.getNumSubscribers() + ipc_sub_count(mPubIpcRawRgb);
+          mRgbRawSubCount = transport_sub_count(mPubRawRgb) + ipc_sub_count(mPubIpcRawRgb);
         }
         if (mPublishImgGray) {
-          mRgbGraySubCount = mPubRgbGray.getNumSubscribers() + ipc_sub_count(mPubIpcRgbGray);
+          mRgbGraySubCount = transport_sub_count(mPubRgbGray) + ipc_sub_count(mPubIpcRgbGray);
           if (mPublishImgRaw) {
             mRgbGrayRawSubCount =
-              mPubRawRgbGray.getNumSubscribers() + ipc_sub_count(mPubIpcRawRgbGray);
+              transport_sub_count(mPubRawRgbGray) + ipc_sub_count(mPubIpcRawRgbGray);
           }
         }
       }
       if (mPublishImgLeftRight) {
-        mLeftSubCount = mPubLeft.getNumSubscribers() + ipc_sub_count(mPubIpcLeft);
-        mRightSubCount = mPubRight.getNumSubscribers() + ipc_sub_count(mPubIpcRight);
+        mLeftSubCount = transport_sub_count(mPubLeft) + ipc_sub_count(mPubIpcLeft);
+        mRightSubCount = transport_sub_count(mPubRight) + ipc_sub_count(mPubIpcRight);
         if (mPublishImgRaw) {
-          mLeftRawSubCount = mPubRawLeft.getNumSubscribers() + ipc_sub_count(mPubIpcRawLeft);
-          mRightRawSubCount = mPubRawRight.getNumSubscribers() + ipc_sub_count(mPubIpcRawRight);
+          mLeftRawSubCount = transport_sub_count(mPubRawLeft) + ipc_sub_count(mPubIpcRawLeft);
+          mRightRawSubCount = transport_sub_count(mPubRawRight) + ipc_sub_count(mPubIpcRawRight);
         }
         if (mPublishImgGray) {
-          mLeftGraySubCount = mPubLeftGray.getNumSubscribers() + ipc_sub_count(mPubIpcLeftGray);
-          mRightGraySubCount = mPubRightGray.getNumSubscribers() + ipc_sub_count(mPubIpcRightGray);
+          mLeftGraySubCount = transport_sub_count(mPubLeftGray) + ipc_sub_count(mPubIpcLeftGray);
+          mRightGraySubCount = transport_sub_count(mPubRightGray) + ipc_sub_count(mPubIpcRightGray);
           if (mPublishImgRaw) {
             mLeftGrayRawSubCount =
-              mPubRawLeftGray.getNumSubscribers() + ipc_sub_count(mPubIpcRawLeftGray);
+              transport_sub_count(mPubRawLeftGray) + ipc_sub_count(mPubIpcRawLeftGray);
             mRightGrayRawSubCount =
-              mPubRawRightGray.getNumSubscribers() + ipc_sub_count(mPubIpcRawRightGray);
+              transport_sub_count(mPubRawRightGray) + ipc_sub_count(mPubIpcRawRightGray);
           }
         }
       }
       if (mPublishImgStereo) {
-        mStereoSubCount = mPubStereo.getNumSubscribers() + ipc_sub_count(mPubIpcStereo);
-        mStereoRawSubCount = mPubRawStereo.getNumSubscribers() + ipc_sub_count(mPubIpcRawStereo);
+        mStereoSubCount = transport_sub_count(mPubStereo) + ipc_sub_count(mPubIpcStereo);
+        mStereoRawSubCount = transport_sub_count(mPubRawStereo) + ipc_sub_count(mPubIpcRawStereo);
       }
     } else {
 #ifdef FOUND_ISAAC_ROS_NITROS
@@ -1013,10 +1041,10 @@ bool ZedCamera::updateVideoDepthSubscribers(bool force)
     if (!mDepthDisabled) {
       if (_nitrosDisabled) {
         if (mPublishDepthMap) {
-          mDepthSubCount = mPubDepth.getNumSubscribers() + ipc_sub_count(mPubIpcDepth);
+          mDepthSubCount = transport_sub_count(mPubDepth) + ipc_sub_count(mPubIpcDepth);
         }
         if (mPublishConfidence) {
-          mConfMapSubCount = mPubConfMap.getNumSubscribers() + ipc_sub_count(mPubIpcConfMap);
+          mConfMapSubCount = transport_sub_count(mPubConfMap) + ipc_sub_count(mPubIpcConfMap);
         }
       } else {
 #ifdef FOUND_ISAAC_ROS_NITROS
@@ -2244,7 +2272,7 @@ void ZedCamera::publishStereoImages(const rclcpp::Time & t)
         mPubIpcStereo->publish(std::move(ipc_copy));
       }
       // Compression only (raw plugin disabled via enable_pub_plugins)
-      if (mPubStereo.getNumSubscribers() > 0) {
+      if (mPublishImageTransport && mPubStereo.getNumSubscribers() > 0) {
         mPubStereo.publish(std::move(combined));
       }
     } catch (std::system_error & e) {
@@ -2270,7 +2298,7 @@ void ZedCamera::publishStereoRawImages(const rclcpp::Time & t)
         mPubIpcRawStereo->publish(std::move(ipc_copy));
       }
       // Compression only (raw plugin disabled via enable_pub_plugins)
-      if (mPubRawStereo.getNumSubscribers() > 0) {
+      if (mPublishImageTransport && mPubRawStereo.getNumSubscribers() > 0) {
         mPubRawStereo.publish(std::move(combined));
       }
     } catch (std::system_error & e) {
@@ -2417,7 +2445,7 @@ void ZedCamera::publishImageWithInfo(
     // The raw transport plugin is disabled via enable_pub_plugins parameter,
     // so getNumSubscribers() counts only compression subscribers (compressed,
     // theora, zstd). No duplicate on the base topic.
-    if (itPubImg.getNumSubscribers() > 0) {
+    if (mPublishImageTransport && itPubImg.getNumSubscribers() > 0) {
       auto image = sl_tools::imageToROSmsg(img, imgFrameId, t, mUsePubTimestamps);
       itPubImg.publish(std::move(image));
     }
@@ -2524,7 +2552,7 @@ void ZedCamera::publishDepthMapWithInfo(
           mPubIpcDepth->publish(std::move(ipc_copy));
         }
         // Compression only (raw plugin disabled via enable_pub_plugins)
-        if (mPubDepth.getNumSubscribers() > 0) {
+        if (mPublishImageTransport && mPubDepth.getNumSubscribers() > 0) {
           mPubDepth.publish(std::move(depth_img));
         }
       } catch (std::system_error & e) {
@@ -2572,7 +2600,7 @@ void ZedCamera::publishDepthMapWithInfo(
         mPubIpcDepth->publish(std::move(ipc_copy));
       }
       // Compression only (raw plugin disabled via enable_pub_plugins)
-      if (mPubDepth.getNumSubscribers() > 0) {
+      if (mPublishImageTransport && mPubDepth.getNumSubscribers() > 0) {
         mPubDepth.publish(std::move(openniDepthMsg));
       }
     } catch (std::system_error & e) {

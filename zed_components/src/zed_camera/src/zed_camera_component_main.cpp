@@ -913,6 +913,9 @@ void ZedCamera::getTopicEnableParams()
   sl_tools::getParam(
     shared_from_this(), "video.publish_stereo", mPublishImgStereo,
     mPublishImgStereo, " * Publish Stereo image: ");
+  sl_tools::getParam(
+    shared_from_this(), "video.publish_image_transport", mPublishImageTransport,
+    mPublishImageTransport, " * Publish image transport topics: ");
 
   // Region of Interest topics
   sl_tools::getParam(
